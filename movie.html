@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GII - Movies & Series</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #e50914;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-icon {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: #fff;
+            transition: all 0.3s;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(10,10,10,1)),
+                        url('https://images.unsplash.com/photo-1635805737707-575885ab0820?w=1600&q=80') center/cover;
+            margin-bottom: 40px;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+        }
+
+        .hero-genre {
+            font-size: 18px;
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+
+        /* Content Sections */
+        .content-section {
+            padding: 0 50px;
+            margin-bottom: 50px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .see-all {
+            color: #e50914;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .see-all:hover {
+            text-decoration: underline;
+        }
+
+        /* Movie Grid */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            padding: 10px 0;
+        }
+
+        .movie-card {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            aspect-ratio: 2/3;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(229, 9, 20, 0.4);
+            z-index: 10;
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .movie-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+        }
+
+        .movie-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .movie-genre {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .menu-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .movie-card:hover .menu-icon {
+            opacity: 1;
+        }
+
+        /* News Section */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .news-card {
+            background: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .news-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+        }
+
+        .news-content {
+            padding: 15px;
+        }
+
+        .news-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .news-text {
+            font-size: 12px;
+            color: #999;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        footer {
+            background: #0a0a0a;
+            padding: 50px;
+            margin-top: 80px;
+            border-top: 1px solid #222;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-section h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .footer-section p {
+            color: #999;
+            margin-bottom: 15px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: #999;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .footer-links a:hover {
+            color: #fff;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-icons a {
+            color: #999;
+            font-size: 20px;
+            transition: color 0.3s;
+        }
+
+        .social-icons a:hover {
+            color: #e50914;
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 20px;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.98);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 30px;
+                transition: right 0.3s ease;
+                backdrop-filter: blur(10px);
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .nav-links a {
+                font-size: 24px;
+            }
+
+            .content-section {
+                padding: 0 20px;
+            }
+
+            .movie-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 10px;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .hero-title {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav>
+        <div class="logo">GII</div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#movies">Movies</a></li>
+            <li><a href="#series">Series</a></li>
+            <li><a href="#popular">Popular</a></li>
+        </ul>
+        <div class="nav-right">
+            <div class="search-icon">🔍</div>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Black Adam</h1>
+            <p class="hero-genre">Action</p>
+        </div>
+    </div>
+
+    <!-- Movies Section -->
+    <div class="content-section" id="movies">
+        <div class="section-header">
+            <h2 class="section-title">Movies</h2>
+            <a href="#" class="see-all">See all</a>
+        </div>
+        <div class="movie-grid">
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?w=400&q=80" alt="Lightyear">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Lightyear</div>
+                    <div class="movie-genre">Animation</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=400&q=80" alt="Fantastic Beasts">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Fantastic Beasts</div>
+                    <div class="movie-genre">Fantasy</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&q=80" alt="Dune">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Dune</div>
+                    <div class="movie-genre">Science Fiction</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1574267432644-f615e6cebea0?w=400&q=80" alt="Tenet">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Tenet</div>
+                    <div class="movie-genre">Sci-Fi Thriller</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1594908900066-3f47337549d8?w=400&q=80" alt="Eternals">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Eternals</div>
+                    <div class="movie-genre">Superhero</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&q=80" alt="X-Men">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">X-Men</div>
+                    <div class="movie-genre">Superhero</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Series Section -->
+    <div class="content-section" id="series">
+        <div class="section-header">
+            <h2 class="section-title">Series</h2>
+            <a href="#" class="see-all">See all</a>
+        </div>
+        <div class="movie-grid">
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80" alt="Shadow and Bone">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Shadow and Bone</div>
+                    <div class="movie-genre">Fantasy</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&q=80" alt="The Sandman">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">The Sandman</div>
+                    <div class="movie-genre">Fantasy</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80" alt="Lock & Key">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Lock & Key</div>
+                    <div class="movie-genre">Horror</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&q=80" alt="Umbrella Academy">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Umbrella Academy</div>
+                    <div class="movie-genre">Fantasy</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&q=80" alt="Flash">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Flash</div>
+                    <div class="movie-genre">Superhero</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&q=80" alt="The Witcher">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">The Witcher</div>
+                    <div class="movie-genre">Fantasy</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Section -->
+    <div class="content-section">
+        <div class="section-header">
+            <h2 class="section-title">Action</h2>
+            <a href="#" class="see-all">See all</a>
+        </div>
+        <div class="movie-grid">
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?w=400&q=80" alt="Top Gun Maverick">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Top Gun Maverick</div>
+                    <div class="movie-genre">Action</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1557862921-37829c790f19?w=400&q=80" alt="6 Underground">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">6 Underground</div>
+                    <div class="movie-genre">Action</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&q=80" alt="Baby Driver">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Baby Driver</div>
+                    <div class="movie-genre">Action</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80" alt="The Tomorrow War">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">The Tomorrow War</div>
+                    <div class="movie-genre">Sci-Fi Action</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&q=80" alt="John Wick">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">John Wick</div>
+                    <div class="movie-genre">Action</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=400&q=80" alt="Total Recall">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Total Recall</div>
+                    <div class="movie-genre">Action</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Superhero Section -->
+    <div class="content-section">
+        <div class="section-header">
+            <h2 class="section-title">Superhero</h2>
+            <a href="#" class="see-all">See all</a>
+        </div>
+        <div class="movie-grid">
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1608889335941-32ac5f2041b9?w=400&q=80" alt="Shazam">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Shazam</div>
+                    <div class="movie-genre">Superhero</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80" alt="Aquaman">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Aquaman</div>
+                    <div class="movie-genre">Superhero</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=400&q=80" alt="Daredevil">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Daredevil</div>
+                    <div class="movie-genre">Superhero</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&q=80" alt="Arrow">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Arrow</div>
+                    <div class="movie-genre">Superhero</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=400&q=80" alt="Avengers">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Avengers</div>
+                    <div class="movie-genre">Superhero</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?w=400&q=80" alt="Justice League">
+                <div class="menu-icon">⋯</div>
+                <div class="movie-info">
+                    <div class="movie-title">Justice League</div>
+                    <div class="movie-genre">Superhero</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- News Section -->
+    <div class="content-section" id="popular">
+        <div class="section-header">
+            <h2 class="section-title">Popular</h2>
+            <a href="#" class="see-all">See all</a>
+        </div>
+        <div class="news-grid">
+            <div class="news-card">
+                <img src="https://images.unsplash.com/photo-1635863138275-d9b33299680b?w=400&q=80" alt="Black Adam">
+                <div class="news-content">
+                    <h3 class="news-title">Black Adam World Premiere Set</h3>
+                    <p class="news-text">The Rock leads the new DC universe with a star-studded cast against a high-stakes storyline.</p>
+                </div>
+            </div>
+            <div class="news-card">
+                <img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=400&q=80" alt="Percy Jackson">
+                <div class="news-content">
+                    <h3 class="news-title">What I Love But Still See Some Problems With Percy Jackson Season 1</h3>
+                    <p class="news-text">Disney+ brings the beloved series to life with stunning visuals and memorable characters.</p>
+                </div>
+            </div>
+            <div class="news-card">
+                <img src="https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=400&q=80" alt="Aquaman">
+                <div class="news-content">
+                    <h3 class="news-title">Jason Momoa Finally Breaks Silence On Disappointment With Warner Bros</h3>
+                    <p class="news-text">The Aquaman star shares his thoughts on the DC universe expansion and future projects.</p>
+                </div>
+            </div>
+            <div class="news-card">
+                <img src="https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?w=400&q=80" alt="Comic News">
+                <div class="news-content">
+                    <h3 class="news-title">New Marvel Series Coming This Fall</h3>
+                    <p class="news-text">Marvel Studios announces exciting new projects set to expand the cinematic universe.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>GII</h3>
+                <p>support@goldwin.com</p>
+                <div class="social-icons">
+                    <a href="#">f</a>
+                    <a href="#">𝕏</a>
+                    <a href="#">📷</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>About</h3>
+                <ul class="footer-links">
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Features</a></li>
+                    <li><a href="#">News & Blogs</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <ul class="footer-links">
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">Facebook</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Support</h3>
+                <ul class="footer-links">
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Support Centre</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Hamburger Menu Toggle
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // Close menu when clicking on a link
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!hamburger.contains(e.target) && !navLinks.contains(e.target)) {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
